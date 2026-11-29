@@ -17,6 +17,10 @@ export interface User {
   isPending?: boolean;
   /** 'kakao'면 실제 백엔드 로그인 사용자 (department 값이 백엔드 enum이라 '청년부' 문자열과 다름 — 소속 체크 시 참고) */
   authSource?: 'mock' | 'kakao';
+  /** 실제 로그인 사용자의 역할 코드 (예: SUPER_ADMIN, PLATFORM_TEAM). 서버 /members/me 기준 */
+  roles?: string[];
+  /** 실제 로그인 사용자의 권한 코드 (예: PLATFORM_REVIEW). 메뉴·버튼 노출용이며 실제 검사는 서버가 한다 */
+  permissions?: string[];
 }
 
 export interface FinanceRecord {

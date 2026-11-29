@@ -25,6 +25,8 @@ interface MenuItem {
   color: string;
   bg: string;
   soon?: boolean;
+  /** 이 메뉴를 보려면 필요한 서버 권한 코드. 없으면 리더 이상 */
+  permission?: string;
 }
 
 const activityItems: MenuItem[] = [
@@ -36,11 +38,11 @@ const activityItems: MenuItem[] = [
 ];
 
 const manageItems: MenuItem[] = [
-  { label: '교적 및 회원 관리', icon: Users, path: '/members', color: 'text-blue-500', bg: 'bg-blue-50' },
+  { label: '교적 및 회원 관리', permission: 'MEMBER_MANAGE', icon: Users, path: '/members', color: 'text-blue-500', bg: 'bg-blue-50' },
   { label: '재정 관리', icon: DollarSign, path: '/finance', color: 'text-green-500', bg: 'bg-green-50' },
-  { label: '플랫폼 관리', icon: LayoutGrid, path: '/more/platform-manage', color: 'text-teal-500', bg: 'bg-teal-50' },
+  { label: '플랫폼 관리', permission: 'PLATFORM_REVIEW', icon: LayoutGrid, path: '/more/platform-manage', color: 'text-teal-500', bg: 'bg-teal-50' },
   { label: '일정 관리', icon: Calendar, path: '/calendar', color: 'text-indigo-500', bg: 'bg-indigo-50' },
-  { label: '예배 관리', icon: Church, path: '/worship/manage', color: 'text-amber-500', bg: 'bg-amber-50' },
+  { label: '예배 관리', permission: 'WORSHIP_MANAGE', icon: Church, path: '/worship/manage', color: 'text-amber-500', bg: 'bg-amber-50' },
   { label: '찬양 관리', icon: Music, path: '/praise', color: 'text-pink-500', bg: 'bg-pink-50' },
   { label: '설문 관리', icon: ClipboardList, path: '/survey', color: 'text-purple-500', bg: 'bg-purple-50' },
 ];
@@ -82,7 +84,11 @@ function SectionCard({ title, children }: { title: string; children: React.React
 }
 
 export function MorePage() {
-  const { currentUser, logout, isLeader } = useAuth();
+  const { currentUser, logout, isLeader, can } = useAuth();
+  // 서버 권한이 있는 메뉴는 권한으로, 아직 백엔드 권한이 없는 목업 메뉴는 기존처럼 리더 이상에게 보인다
+  const visibleManageItems = manageItems.filter((item) =>
+    item.permission ? can(item.permission) : isLeader(),
+  );
   const navigate = useNavigate();
   const [showSoonToast, setShowSoonToast] = useState(false);
   const [withdrawError, setWithdrawError] = useState('');
@@ -153,10 +159,10 @@ export function MorePage() {
       </div>
 
       {/* 관리 */}
-      {isLeader() && (
+      {visibleManageItems.length > 0 && (
         <div className="px-4 pb-3">
           <SectionCard title="관리">
-            {manageItems.map((item) => (
+            {visibleManageItems.map((item) => (
               <MenuRow key={item.label} item={item} onSoon={handleSoonClick} />
             ))}
           </SectionCard>
