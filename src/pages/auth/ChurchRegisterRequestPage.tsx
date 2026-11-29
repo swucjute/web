@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { useRequestChurchRegistration } from '../../api/generated/church-registration/church-registration';
+import { ChurchRegistrationCreateRequestGender } from '../../api/model';
+import { ApiError } from '../../api/httpClient';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 
 type Gender = '남자' | '여자' | '';
@@ -15,8 +18,17 @@ type PageState = 'form' | 'submitted';
 
 export function ChurchRegisterRequestPage() {
   const navigate = useNavigate();
+  // 청년부 등록 조회에서 넘어오면 입력값을 그대로 이어받는다(성별만 추가 입력).
+  const prefill = (useLocation().state ?? {}) as Partial<{ name: string; birthDate: string; phoneNumber: string }>;
   const [pageState, setPageState] = useState<PageState>('form');
-  const [form, setForm] = useState<FormData>({ name: '', gender: '', phone: '', birthDate: '' });
+  const [form, setForm] = useState<FormData>({
+    name: prefill.name ?? '',
+    gender: '',
+    phone: prefill.phoneNumber ?? '',
+    birthDate: prefill.birthDate ?? '',
+  });
+  const [submitError, setSubmitError] = useState('');
+  const requestMutation = useRequestChurchRegistration();
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,9 +59,33 @@ export function ChurchRegisterRequestPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return;
-    setPageState('submitted');
+    setSubmitError('');
+    try {
+      await requestMutation.mutateAsync({
+        data: {
+          name: form.name.trim(),
+          gender:
+            form.gender === '여자'
+              ? ChurchRegistrationCreateRequestGender.FEMALE
+              : ChurchRegistrationCreateRequestGender.MALE,
+          birthDate: `${form.birthDate.slice(0, 4)}-${form.birthDate.slice(4, 6)}-${form.birthDate.slice(6, 8)}`,
+          phoneNumber: form.phone,
+        },
+      });
+      setPageState('submitted');
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        navigate('/login', { replace: true });
+        return;
+      }
+      // 409: 이미 대기 중인 요청이 있음 / 이미 교적에 등록되어 있음 등 서버 안내 문구를 그대로 보여준다
+      const message = error instanceof ApiError
+        ? (error.data as { message?: string } | undefined)?.message
+        : undefined;
+      setSubmitError(message ?? '교적 등록 요청을 보내지 못했습니다.');
+    }
   };
 
   const canSubmit =
@@ -195,13 +231,14 @@ export function ChurchRegisterRequestPage() {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!canSubmit}
+            disabled={!canSubmit || requestMutation.isPending}
             className={`w-full py-4 rounded-2xl text-base font-bold transition mt-2 ${
               canSubmit ? 'bg-blue-600 text-white active:bg-blue-700' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
             }`}
           >
-            등록 요청 보내기
+            {requestMutation.isPending ? '요청 중...' : '등록 요청 보내기'}
           </button>
+          {submitError && <p className="mt-3 text-sm text-center text-red-500">{submitError}</p>}
 
           <p className="text-xs text-center text-gray-400 mt-3">관리자 승인 후 정식 가입이 완료됩니다</p>
         </div>

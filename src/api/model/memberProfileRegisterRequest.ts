@@ -10,7 +10,7 @@ import type { MemberProfileRegisterRequestBankName } from './memberProfileRegist
 
 export interface MemberProfileRegisterRequest {
   name: string;
-  gender: string;
+  gender?: string;
   birthDate: string;
   /** @pattern ^010-\d{4}-\d{4}$ */
   phoneNumber: string;

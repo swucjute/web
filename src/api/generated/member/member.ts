@@ -25,7 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ApiResponseChurchMemberResponse,
+  ApiResponseChurchLookupResponse,
   ApiResponseMemberMeResponse,
   ApiResponseMemberProfileResponse,
   ApiResponseMemberSummaryResponse,
@@ -447,7 +447,7 @@ export function useGetMySummary<TData = Awaited<ReturnType<typeof getMySummary>>
 
 
 /**
- * 이름/생년월일/전화번호로 교적부의 기본정보(id/이름/성별/생년월일/전화번호)를 조회한다. 교적부에 없으면 404(CHURCH_MEMBER_NOT_FOUND).
+ * 이름·생년월일·전화번호가 모두 일치하는 교적이 있는지 확인한다(matched=true). 개인정보는 반환하지 않는다. 하나라도 다르면(번호 변경 등) 404(CHURCH_MEMBER_NOT_FOUND) → 교적 등록 요청으로 안내한다.
  * @summary 청년부 등록 조회
  */
 export const getLookupChurchMemberUrl = (params: LookupChurchMemberParams,) => {
@@ -465,9 +465,9 @@ export const getLookupChurchMemberUrl = (params: LookupChurchMemberParams,) => {
   return stringifiedParams.length > 0 ? `/api/v1/members/church-lookup?${stringifiedParams}` : `/api/v1/members/church-lookup`
 }
 
-export const lookupChurchMember = async (params: LookupChurchMemberParams, options?: RequestInit): Promise<ApiResponseChurchMemberResponse> => {
+export const lookupChurchMember = async (params: LookupChurchMemberParams, options?: RequestInit): Promise<ApiResponseChurchLookupResponse> => {
   
-  return apiClient<ApiResponseChurchMemberResponse>(getLookupChurchMemberUrl(params),
+  return apiClient<ApiResponseChurchLookupResponse>(getLookupChurchMemberUrl(params),
   {      
     ...options,
     method: 'GET'
