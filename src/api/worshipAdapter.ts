@@ -68,25 +68,26 @@ export function worshipDetailToView(item: WorshipDetailResponse): Worship {
 export function worshipViewToRequest(worship: Omit<Worship, 'id'> | Worship): WorshipSaveRequest {
   return {
     sermonTitle: worship.sermonTitle,
-    worshipAt: worship.date ? `${worship.date}T00:00:00` : undefined,
+    // 백엔드에서 worshipAt은 필수다(폼에서도 날짜는 필수 입력).
+    worshipAt: `${worship.date}T00:00:00`,
     preacherName: worship.preacher || undefined,
     verseReference: worship.scripture || undefined,
     verseText: worship.scriptureText || undefined,
     youtubeUrl: worship.youtubeUrl || undefined,
     status: 'PUBLISHED',
     bulletins: worship.bulletinImages?.map((imageUrl, index) => ({
-      sortOrder: index,
+      sortOrder: index + 1, // 백엔드 검증: sortOrder >= 1
       imageUrl,
       mimeType: imageUrl.match(/^data:([^;]+);/)?.[1] ?? 'image/jpeg',
     })),
     praises: worship.inlinePraises?.map((praise, index) => ({
-      sortOrder: index,
+      sortOrder: index + 1, // 백엔드 검증: sortOrder >= 1
       title: praise.title,
       artist: praise.artist || undefined,
       youtubeVideoId: youtubeVideoId(praise.youtubeUrl),
     })),
     announcements: worship.announcements?.map((announcement, index) => ({
-      sortOrder: index,
+      sortOrder: index + 1, // 백엔드 검증: sortOrder >= 1
       title: announcement.title,
       content: announcement.description || undefined,
       afterServiceEvent: false,

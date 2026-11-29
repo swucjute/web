@@ -15,7 +15,7 @@ export interface WorshipSaveRequest {
    * @maxLength 150
    */
   sermonTitle: string;
-  worshipAt?: string;
+  worshipAt: string;
   /**
    * @minLength 0
    * @maxLength 50
@@ -26,6 +26,10 @@ export interface WorshipSaveRequest {
    * @maxLength 100
    */
   verseReference?: string;
+  /**
+   * @minLength 0
+   * @maxLength 50000
+   */
   verseText?: string;
   /**
    * @minLength 0
@@ -33,7 +37,19 @@ export interface WorshipSaveRequest {
    */
   youtubeUrl?: string;
   status?: string;
+  /**
+   * @minItems 0
+   * @maxItems 100
+   */
   bulletins?: WorshipBulletinRequest[];
+  /**
+   * @minItems 0
+   * @maxItems 100
+   */
   praises?: WorshipPraiseRequest[];
+  /**
+   * @minItems 0
+   * @maxItems 100
+   */
   announcements?: WorshipAnnouncementRequest[];
 }

@@ -4,10 +4,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { usePlatform } from '../../contexts/PlatformContext';
 import type { Platform } from '../../types';
 import { platformStatusBadges } from '../../utils/platformStatus';
-import {
-  Plus, Users, LayoutGrid, ChevronRight,
-  Image as ImageIcon, FileText, Heart, MessageCircle, Grid3x3, MapPin,
-} from 'lucide-react';
+import { Plus, Users, LayoutGrid, ChevronRight, MapPin } from 'lucide-react';
+import { ActivityFeed } from '../../components/platform/ActivityFeed';
+import { usePlatformActivities } from '../../hooks/usePlatformActivities';
 
 function PlatformCard({ platform, onPress }: { platform: Platform; onPress: () => void }) {
   const badges = platformStatusBadges(platform);
@@ -73,19 +72,13 @@ function EmptyState({ label }: { label: string }) {
 
 type TabKey = 'recruiting' | 'operating' | 'ended' | 'activity';
 
-const sampleActivities = [
-  { id: 1, platformTitle: '청년 독서 모임', author: '김민수', date: '2024.05.10', content: '오늘 첫 모임을 가졌습니다! 다들 열정이 넘치시네요.', hasImage: true, likes: 12, comments: 3 },
-  { id: 2, platformTitle: '청년 독서 모임', author: '이서연', date: '2024.05.08', content: '준비 회의를 진행했어요.', hasImage: false, likes: 8, comments: 2 },
-  { id: 3, platformTitle: '청년 배드민턴', author: '박지훈', date: '2024.05.05', content: '장소 섭외 완료했습니다.', hasImage: true, likes: 15, comments: 5 },
-  { id: 4, platformTitle: '청년 봉사 모임', author: '최유진', date: '2024.05.01', content: '플랫폼이 승인되었습니다!', hasImage: false, likes: 20, comments: 7 },
-];
-
 export function PlatformPage() {
   const { currentUser } = useAuth();
   const { platforms } = usePlatform();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('recruiting');
-  const [activityView, setActivityView] = useState<'grid' | 'detail'>('grid');
+  const activitiesQuery = usePlatformActivities();
+  const activities = activitiesQuery.data ?? [];
 
   // 실제 카카오 로그인 사용자는 백엔드에 소속 제한이 없으므로 무조건 허용, 목업 로그인만 소속으로 체크
   const isYouthMember =
@@ -101,7 +94,7 @@ export function PlatformPage() {
     { key: 'recruiting', label: '모집중',  count: recruiting.length },
     { key: 'operating',  label: '운영중',  count: operating.length  },
     { key: 'ended',      label: '종료',    count: ended.length      },
-    { key: 'activity',   label: '활동',    count: sampleActivities.length },
+    { key: 'activity',   label: '활동',    count: activities.length },
   ];
 
   const renderList = (list: Platform[]) => {
@@ -168,69 +161,12 @@ export function PlatformPage() {
         {activeTab === 'operating'  && renderList(operating)}
         {activeTab === 'ended'      && renderList(ended)}
         {activeTab === 'activity' && (
-          <>
-            {activityView === 'grid' ? (
-              <div className="grid grid-cols-3 gap-1">
-                {sampleActivities.map((activity) => (
-                  <button
-                    key={activity.id}
-                    onClick={() => setActivityView('detail')}
-                    className="aspect-square bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center hover:opacity-80 transition"
-                  >
-                    {activity.hasImage ? (
-                      <ImageIcon size={32} strokeWidth={1} className="text-blue-200" />
-                    ) : (
-                      <FileText size={32} strokeWidth={1} className="text-blue-200" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <button
-                  onClick={() => setActivityView('grid')}
-                  className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition"
-                >
-                  <Grid3x3 size={16} />
-                  <span>그리드로 보기</span>
-                </button>
-                {sampleActivities.map((activity) => (
-                  <div key={activity.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-4 py-3">
-                      <span className="inline-block text-[11px] text-blue-700 font-semibold bg-blue-100 px-2.5 py-1 rounded-full mb-2">{activity.platformTitle}</span>
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                          <span className="text-blue-600 text-sm font-semibold">{activity.author.charAt(0)}</span>
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm font-semibold text-gray-900">{activity.author}</p>
-                          <p className="text-xs text-gray-400">{activity.date}</p>
-                        </div>
-                      </div>
-                    </div>
-                    {activity.hasImage && (
-                      <div className="w-full aspect-square bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-                        <ImageIcon size={48} strokeWidth={1} className="text-blue-200" />
-                      </div>
-                    )}
-                    <div className="px-4 py-3">
-                      <p className="text-sm text-gray-700 leading-relaxed">{activity.content}</p>
-                    </div>
-                    <div className="flex items-center gap-4 px-4 pb-3">
-                      <button className="flex items-center gap-1.5 text-gray-400 hover:text-red-500 transition">
-                        <Heart size={18} />
-                        <span className="text-xs font-medium">{activity.likes}</span>
-                      </button>
-                      <button className="flex items-center gap-1.5 text-gray-400 hover:text-blue-500 transition">
-                        <MessageCircle size={18} />
-                        <span className="text-xs font-medium">{activity.comments}</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
+          <ActivityFeed
+            activities={activities}
+            isLoading={activitiesQuery.isLoading}
+            isError={activitiesQuery.isError}
+            showPlatformTitle
+          />
         )}
       </div>
     </div>

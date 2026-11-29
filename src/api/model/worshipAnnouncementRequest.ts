@@ -7,12 +7,20 @@
  */
 
 export interface WorshipAnnouncementRequest {
+  /**
+   * @minimum 1
+   * @maximum 32767
+   */
   sortOrder?: number;
   /**
    * @minLength 0
    * @maxLength 200
    */
   title: string;
+  /**
+   * @minLength 0
+   * @maxLength 50000
+   */
   content?: string;
   /**
    * @minLength 0
