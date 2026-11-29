@@ -6,10 +6,8 @@ import { MemberProfileRegisterRequestDepartment } from '../../api/model';
 import { ApiError } from '../../api/httpClient';
 import { useAuth } from '../../contexts/AuthContext';
 
-type ResultState =
-  | { type: 'idle' }
-  | { type: 'found'; name: string; birthDate: string; phone: string; gender: string }
-  | { type: 'notfound' };
+// 교적 조회는 일치 여부만 알려준다(개인정보 미반환). 화면에는 사용자가 직접 입력한 값만 보여준다.
+type ResultState = { type: 'idle' } | { type: 'found' } | { type: 'notfound' };
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -37,27 +35,21 @@ export function SignupPage() {
     if (!canSearch) return;
     setErrorMessage('');
     const response = await lookupQuery.refetch();
-    const member = response.data?.data;
 
-    if (response.isError || !member?.name || !member.birthDate || !member.phoneNumber || !member.gender) {
-      if (response.error instanceof ApiError && response.error.status !== 404) {
-        setErrorMessage('교적부 조회 중 오류가 발생했습니다.');
-      }
+    if (response.isError || !response.data?.data?.matched) {
       if (response.error instanceof ApiError && response.error.status === 401) {
         navigate('/login', { replace: true });
-      } else {
-        setResult({ type: 'notfound' });
+        return;
       }
+      if (response.error instanceof ApiError && response.error.status !== 404) {
+        setErrorMessage('교적부 조회 중 오류가 발생했습니다.');
+        return;
+      }
+      setResult({ type: 'notfound' });
       return;
     }
 
-    setResult({
-      type: 'found',
-      name: member.name,
-      birthDate: member.birthDate,
-      phone: member.phoneNumber,
-      gender: member.gender === 'FEMALE' ? '여' : '남',
-    });
+    setResult({ type: 'found' });
   };
 
   const handleBirthDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,17 +70,16 @@ export function SignupPage() {
   };
 
   const handleConfirm = async () => {
-    const member = lookupQuery.data?.data;
-    if (!member?.gender || !member.name || !member.birthDate || !member.phoneNumber) return;
+    if (result.type !== 'found') return;
 
     setErrorMessage('');
     try {
+      // 사용자가 입력한 값으로 등록한다. 성별은 서버가 연결된 교적에서 채운다.
       const response = await registerMutation.mutateAsync({
         data: {
-          name: member.name,
-          gender: member.gender,
-          birthDate: member.birthDate,
-          phoneNumber: member.phoneNumber,
+          name: name.trim(),
+          birthDate: formattedBirthDate,
+          phoneNumber,
           department: MemberProfileRegisterRequestDepartment.YOUTH,
         },
       });
@@ -192,16 +183,15 @@ export function SignupPage() {
 
             {result.type === 'found' && (
               <div className="space-y-4">
-                {/* 조회된 회원 정보 카드 */}
+                {/* 입력한 정보 확인 카드 (교적 정보는 노출하지 않는다) */}
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl px-5 py-4 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <p className="text-base font-bold text-gray-900">{result.name}</p>
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${result.gender === '여' ? 'bg-pink-100 text-pink-600' : 'bg-blue-100 text-blue-600'}`}>
-                      {result.gender}
-                    </span>
+                    <CheckCircle2 size={16} className="text-blue-600" />
+                    <p className="text-sm font-semibold text-blue-600">청년부 등록이 확인되었습니다</p>
                   </div>
-                  <p className="text-sm text-gray-500">{result.birthDate}</p>
-                  <p className="text-sm text-gray-500">{result.phone}</p>
+                  <p className="text-base font-bold text-gray-900">{name.trim()}</p>
+                  <p className="text-sm text-gray-500">{formattedBirthDate}</p>
+                  <p className="text-sm text-gray-500">{phoneNumber}</p>
                 </div>
 
                 {/* 본인 확인 버튼 */}
@@ -236,7 +226,11 @@ export function SignupPage() {
                 {/* 교적 등록 요청 버튼 */}
                 <button
                   type="button"
-                  onClick={() => navigate('/church-register-request')}
+                  onClick={() =>
+                    navigate('/church-register-request', {
+                      state: { name: name.trim(), birthDate, phoneNumber },
+                    })
+                  }
                   className="w-full py-4 rounded-2xl border-2 border-blue-600 text-blue-600 text-base font-bold active:bg-blue-50 transition"
                 >
                   교적 등록 요청하기
