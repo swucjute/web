@@ -25,7 +25,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ApiResponseObject,
+  ApiResponseJobView,
+  ApiResponsePublicSummaryResponse,
+  ApiResponseSummaryVersion,
+  ApiResponseVoid,
   WorshipSummaryTriggerRequest,
   WorshipSummaryUpdateRequest
 } from '../../model';
@@ -49,9 +52,9 @@ export const getGetSummaryUrl = (worshipId: number,) => {
   return `/api/v1/worships/${worshipId}/summary`
 }
 
-export const getSummary = async (worshipId: number, options?: RequestInit): Promise<ApiResponseObject> => {
+export const getSummary = async (worshipId: number, options?: RequestInit): Promise<ApiResponsePublicSummaryResponse> => {
   
-  return apiClient<ApiResponseObject>(getGetSummaryUrl(worshipId),
+  return apiClient<ApiResponsePublicSummaryResponse>(getGetSummaryUrl(worshipId),
   {      
     ...options,
     method: 'GET'
@@ -145,9 +148,9 @@ export const getTriggerUrl = (worshipId: number,) => {
 }
 
 export const trigger = async (worshipId: number,
-    worshipSummaryTriggerRequest: WorshipSummaryTriggerRequest, options?: RequestInit): Promise<ApiResponseObject> => {
+    worshipSummaryTriggerRequest: WorshipSummaryTriggerRequest, options?: RequestInit): Promise<ApiResponseJobView> => {
   
-  return apiClient<ApiResponseObject>(getTriggerUrl(worshipId),
+  return apiClient<ApiResponseJobView>(getTriggerUrl(worshipId),
   {      
     ...options,
     method: 'POST',
@@ -216,9 +219,9 @@ export const getDeleteSummaryUrl = (worshipId: number,) => {
   return `/api/v1/worships/${worshipId}/summary`
 }
 
-export const deleteSummary = async (worshipId: number, options?: RequestInit): Promise<ApiResponseObject> => {
+export const deleteSummary = async (worshipId: number, options?: RequestInit): Promise<ApiResponseVoid> => {
   
-  return apiClient<ApiResponseObject>(getDeleteSummaryUrl(worshipId),
+  return apiClient<ApiResponseVoid>(getDeleteSummaryUrl(worshipId),
   {      
     ...options,
     method: 'DELETE'
@@ -287,9 +290,9 @@ export const getUpdateSummaryUrl = (worshipId: number,) => {
 }
 
 export const updateSummary = async (worshipId: number,
-    worshipSummaryUpdateRequest: WorshipSummaryUpdateRequest, options?: RequestInit): Promise<ApiResponseObject> => {
+    worshipSummaryUpdateRequest: WorshipSummaryUpdateRequest, options?: RequestInit): Promise<ApiResponseSummaryVersion> => {
   
-  return apiClient<ApiResponseObject>(getUpdateSummaryUrl(worshipId),
+  return apiClient<ApiResponseSummaryVersion>(getUpdateSummaryUrl(worshipId),
   {      
     ...options,
     method: 'PATCH',

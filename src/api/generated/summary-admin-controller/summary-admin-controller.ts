@@ -26,9 +26,10 @@ import type {
 
 import type {
   ApiResponseJobView,
-  ApiResponseObject,
+  ApiResponseSummaryAdministrationResponse,
   ApiResponseSummaryTranscript,
   ApiResponseSummaryVersion,
+  ApiResponseWorshipDetailResponse,
   DetailParams,
   PublicationRequest
 } from '../../model';
@@ -115,9 +116,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/admin/worships/${id}`
 }
 
-export const worship = async (id: number, options?: RequestInit): Promise<ApiResponseObject> => {
+export const worship = async (id: number, options?: RequestInit): Promise<ApiResponseWorshipDetailResponse> => {
   
-  return apiClient<ApiResponseObject>(getWorshipUrl(id),
+  return apiClient<ApiResponseWorshipDetailResponse>(getWorshipUrl(id),
   {      
     ...options,
     method: 'GET'
@@ -213,9 +214,9 @@ export const getDetailUrl = (id: number,
 }
 
 export const detail = async (id: number,
-    params?: DetailParams, options?: RequestInit): Promise<ApiResponseObject> => {
+    params?: DetailParams, options?: RequestInit): Promise<ApiResponseSummaryAdministrationResponse> => {
   
-  return apiClient<ApiResponseObject>(getDetailUrl(id,params),
+  return apiClient<ApiResponseSummaryAdministrationResponse>(getDetailUrl(id,params),
   {      
     ...options,
     method: 'GET'

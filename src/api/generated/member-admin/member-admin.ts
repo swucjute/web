@@ -25,7 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ApiResponseObject,
+  ApiResponseMemberAdminDetailResponse,
+  ApiResponseMemberAdminSummaryResponse,
+  ApiResponsePageResponseMemberListItemResponse,
   GetMembers1Params,
   MemberDepartmentUpdateRequest,
   MemberStatusUpdateRequest
@@ -51,9 +53,9 @@ export const getUpdateStatusUrl = (memberId: number,) => {
 }
 
 export const updateStatus = async (memberId: number,
-    memberStatusUpdateRequest: MemberStatusUpdateRequest, options?: RequestInit): Promise<ApiResponseObject> => {
+    memberStatusUpdateRequest: MemberStatusUpdateRequest, options?: RequestInit): Promise<ApiResponseMemberAdminSummaryResponse> => {
   
-  return apiClient<ApiResponseObject>(getUpdateStatusUrl(memberId),
+  return apiClient<ApiResponseMemberAdminSummaryResponse>(getUpdateStatusUrl(memberId),
   {      
     ...options,
     method: 'PATCH',
@@ -123,9 +125,9 @@ export const getUpdateDepartmentUrl = (memberId: number,) => {
 }
 
 export const updateDepartment = async (memberId: number,
-    memberDepartmentUpdateRequest: MemberDepartmentUpdateRequest, options?: RequestInit): Promise<ApiResponseObject> => {
+    memberDepartmentUpdateRequest: MemberDepartmentUpdateRequest, options?: RequestInit): Promise<ApiResponseMemberAdminSummaryResponse> => {
   
-  return apiClient<ApiResponseObject>(getUpdateDepartmentUrl(memberId),
+  return apiClient<ApiResponseMemberAdminSummaryResponse>(getUpdateDepartmentUrl(memberId),
   {      
     ...options,
     method: 'PATCH',
@@ -201,9 +203,9 @@ export const getGetMembers1Url = (params?: GetMembers1Params,) => {
   return stringifiedParams.length > 0 ? `/api/v1/members?${stringifiedParams}` : `/api/v1/members`
 }
 
-export const getMembers1 = async (params?: GetMembers1Params, options?: RequestInit): Promise<ApiResponseObject> => {
+export const getMembers1 = async (params?: GetMembers1Params, options?: RequestInit): Promise<ApiResponsePageResponseMemberListItemResponse> => {
   
-  return apiClient<ApiResponseObject>(getGetMembers1Url(params),
+  return apiClient<ApiResponsePageResponseMemberListItemResponse>(getGetMembers1Url(params),
   {      
     ...options,
     method: 'GET'
@@ -296,9 +298,9 @@ export const getGetMemberUrl = (memberId: number,) => {
   return `/api/v1/members/${memberId}`
 }
 
-export const getMember = async (memberId: number, options?: RequestInit): Promise<ApiResponseObject> => {
+export const getMember = async (memberId: number, options?: RequestInit): Promise<ApiResponseMemberAdminDetailResponse> => {
   
-  return apiClient<ApiResponseObject>(getGetMemberUrl(memberId),
+  return apiClient<ApiResponseMemberAdminDetailResponse>(getGetMemberUrl(memberId),
   {      
     ...options,
     method: 'GET'

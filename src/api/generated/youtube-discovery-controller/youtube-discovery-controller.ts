@@ -25,7 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ApiResponseObject,
+  ApiResponseYoutubeDiscoveryRequestResponse,
+  ApiResponseYoutubeDiscoveryStatusResponse,
   StatusParams
 } from '../../model';
 
@@ -52,9 +53,9 @@ export const getStatusUrl = (params?: StatusParams,) => {
   return stringifiedParams.length > 0 ? `/api/v1/admin/worships/discovery?${stringifiedParams}` : `/api/v1/admin/worships/discovery`
 }
 
-export const status = async (params?: StatusParams, options?: RequestInit): Promise<ApiResponseObject> => {
+export const status = async (params?: StatusParams, options?: RequestInit): Promise<ApiResponseYoutubeDiscoveryStatusResponse> => {
   
-  return apiClient<ApiResponseObject>(getStatusUrl(params),
+  return apiClient<ApiResponseYoutubeDiscoveryStatusResponse>(getStatusUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -141,9 +142,9 @@ export const getRequestUrl = () => {
   return `/api/v1/admin/worships/discovery`
 }
 
-export const request = async ( options?: RequestInit): Promise<ApiResponseObject> => {
+export const request = async ( options?: RequestInit): Promise<ApiResponseYoutubeDiscoveryRequestResponse> => {
   
-  return apiClient<ApiResponseObject>(getRequestUrl(),
+  return apiClient<ApiResponseYoutubeDiscoveryRequestResponse>(getRequestUrl(),
   {      
     ...options,
     method: 'POST'
@@ -205,9 +206,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/admin/worships/discovery/${videoId}/retry`
 }
 
-export const retry = async (videoId: string, options?: RequestInit): Promise<ApiResponseObject> => {
+export const retry = async (videoId: string, options?: RequestInit): Promise<ApiResponseYoutubeDiscoveryRequestResponse> => {
   
-  return apiClient<ApiResponseObject>(getRetryUrl(videoId),
+  return apiClient<ApiResponseYoutubeDiscoveryRequestResponse>(getRetryUrl(videoId),
   {      
     ...options,
     method: 'POST'

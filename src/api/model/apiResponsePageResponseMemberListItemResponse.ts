@@ -5,10 +5,10 @@
  * 주뜨 청년부 앱 REST API 명세
  * OpenAPI spec version: v1
  */
-import type { ChurchMemberResponse } from './churchMemberResponse';
+import type { PageResponseMemberListItemResponse } from './pageResponseMemberListItemResponse';
 
-export interface ApiResponseChurchMemberResponse {
+export interface ApiResponsePageResponseMemberListItemResponse {
   status?: number;
   message?: string;
-  data?: ChurchMemberResponse;
+  data?: PageResponseMemberListItemResponse;
 }
