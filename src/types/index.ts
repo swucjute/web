@@ -200,6 +200,27 @@ export interface Platform {
   updatedAt?: string;
 }
 
+// 플랫폼 활동기록 게시글 (백엔드 PlatformActivitySummary/DetailResponse 기준)
+export interface PlatformActivity {
+  id: number;
+  platformId: number;
+  platformTitle: string;
+  imageUrl: string | null;
+  content: string | null;
+  writer: string | null;          // 작성자 프로필이 없으면 null
+  createdAt: string;
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;             // 비로그인/목업 로그인이면 항상 false
+}
+
+export interface PlatformActivityComment {
+  commentId: number;
+  writer: string | null;
+  content: string;
+  createdAt: string;
+}
+
 // 플랫폼 생성/수정 요청 바디 (백엔드 PlatformSaveRequest와 동일)
 export interface PlatformSaveRequest {
   title: string;

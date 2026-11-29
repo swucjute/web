@@ -16,9 +16,10 @@ import {
 } from '../../api/generated/platform/platform';
 import {
   ArrowLeft, Users, Clock, FileText, Target, StickyNote,
-  LayoutGrid, Pencil,
-  Heart, MessageCircle, Image as ImageIcon, Grid3x3, MapPin,
+  LayoutGrid, Pencil, MapPin,
 } from 'lucide-react';
+import { ActivityFeed } from '../../components/platform/ActivityFeed';
+import { usePlatformActivities } from '../../hooks/usePlatformActivities';
 
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | null | undefined }) {
   return (
@@ -29,13 +30,6 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
     </div>
   );
 }
-
-const sampleActivities = [
-  { id: 1, author: '김민수', date: '2024.05.10', content: '오늘 첫 모임을 가졌습니다! 다들 열정이 넘치시네요 🔥', hasImage: true, likes: 12, comments: 3 },
-  { id: 2, author: '이서연', date: '2024.05.08', content: '준비 회의를 진행했어요. 다음 주 활동 계획을 세웠습니다!', hasImage: false, likes: 8, comments: 2 },
-  { id: 3, author: '박지훈', date: '2024.05.05', content: '장소 섭외 완료했습니다 👍', hasImage: true, likes: 15, comments: 5 },
-  { id: 4, author: '최유진', date: '2024.05.01', content: '플랫폼이 승인되었습니다! 많이 참여해주세요 😊', hasImage: false, likes: 20, comments: 7 },
-];
 
 export function PlatformDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,7 +53,8 @@ export function PlatformDetailPage() {
   const updateMemberMutation = useUpdateMemberStatus();
 
   const [activeTab, setActiveTab] = useState<'info' | 'activity'>('info');
-  const [activityView, setActivityView] = useState<'grid' | 'detail'>('grid');
+  const activitiesQuery = usePlatformActivities(platformId);
+  const activities = activitiesQuery.data ?? [];
   const [membershipError, setMembershipError] = useState('');
 
   if (isLoading) {
@@ -196,7 +191,7 @@ export function PlatformDetailPage() {
                 활동
                 <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${
                   activeTab === 'activity' ? 'bg-purple-100 text-purple-600' : 'bg-purple-50 text-purple-500'
-                }`}>{sampleActivities.length}</span>
+                }`}>{activities.length}</span>
               </span>
               {activeTab === 'activity' && (
                 <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-600" />
@@ -296,61 +291,11 @@ export function PlatformDetailPage() {
               </>
             ) : (
               <>
-                {activityView === 'grid' ? (
-                  <div className="grid grid-cols-3 gap-1">
-                    {sampleActivities.map((activity) => (
-                      <button
-                        key={activity.id}
-                        onClick={() => setActivityView('detail')}
-                        className="aspect-square bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center hover:opacity-80 transition"
-                      >
-                        {activity.hasImage ? (
-                          <ImageIcon size={32} strokeWidth={1} className="text-blue-200" />
-                        ) : (
-                          <FileText size={32} strokeWidth={1} className="text-blue-200" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <button onClick={() => setActivityView('grid')} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition">
-                      <Grid3x3 size={16} />
-                      <span>그리드로 보기</span>
-                    </button>
-                    {sampleActivities.map((activity) => (
-                      <div key={activity.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                        <div className="flex items-center gap-3 px-4 py-3">
-                          <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                            <span className="text-blue-600 text-sm font-semibold">{activity.author.charAt(0)}</span>
-                          </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-semibold text-gray-900">{activity.author}</p>
-                            <p className="text-xs text-gray-400">{activity.date}</p>
-                          </div>
-                        </div>
-                        {activity.hasImage && (
-                          <div className="w-full aspect-square bg-linear-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-                            <ImageIcon size={48} strokeWidth={1} className="text-blue-200" />
-                          </div>
-                        )}
-                        <div className="px-4 py-3">
-                          <p className="text-sm text-gray-700 leading-relaxed">{activity.content}</p>
-                        </div>
-                        <div className="flex items-center gap-4 px-4 pb-3">
-                          <button className="flex items-center gap-1.5 text-gray-400 hover:text-red-500 transition">
-                            <Heart size={18} />
-                            <span className="text-xs font-medium">{activity.likes}</span>
-                          </button>
-                          <button className="flex items-center gap-1.5 text-gray-400 hover:text-blue-500 transition">
-                            <MessageCircle size={18} />
-                            <span className="text-xs font-medium">{activity.comments}</span>
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <ActivityFeed
+                  activities={activities}
+                  isLoading={activitiesQuery.isLoading}
+                  isError={activitiesQuery.isError}
+                />
               </>
             )}
             <div className="h-2" />
