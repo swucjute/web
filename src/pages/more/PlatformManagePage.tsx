@@ -20,10 +20,10 @@ function PosterThumbnail({ posterUrl }: { posterUrl: string | null }) {
 
 export function PlatformManagePage() {
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
+  const { can } = useAuth();
   const { approvePlatform, rejectPlatform, changeOperatingStatus, platforms } = usePlatform();
 
-  if (!isAdmin()) {
+  if (!can('PLATFORM_REVIEW')) {
     navigate('/platform');
     return null;
   }

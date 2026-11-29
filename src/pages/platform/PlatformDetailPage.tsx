@@ -35,7 +35,7 @@ export function PlatformDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { currentUser, isAdmin } = useAuth();
+  const { currentUser, can } = useAuth();
   const { data: platform, isLoading } = usePlatformDetail(id);
   const platformId = Number(id);
   const hasRealSession = currentUser?.authSource === 'kakao' && Number.isFinite(platformId);
@@ -43,7 +43,7 @@ export function PlatformDetailPage() {
     query: { enabled: hasRealSession, retry: false },
   });
   const canManageMemberships = hasRealSession
-    && (isAdmin() || currentUser?.id === String(platform?.ownerMemberId));
+    && (can('PLATFORM_MANAGE_ANY') || currentUser?.id === String(platform?.ownerMemberId));
   const memberParams = { page: 0, size: 100 };
   const membersQuery = useGetMembers(platformId, memberParams, {
     query: { enabled: canManageMemberships, retry: false },
@@ -130,7 +130,7 @@ export function PlatformDetailPage() {
             <ArrowLeft size={20} className="text-gray-700" />
           </button>
           <span className="font-bold text-gray-900 text-base flex-1 line-clamp-1">{platform.title}</span>
-          {(isAdmin() || isProposer) && (
+          {(can('PLATFORM_MANAGE_ANY') || isProposer) && (
             <button onClick={() => navigate(`/platform/edit/${id}`)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 active:bg-gray-200 transition">
               <Pencil size={15} className="text-gray-500" />
             </button>

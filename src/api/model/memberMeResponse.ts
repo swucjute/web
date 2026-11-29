@@ -8,6 +8,7 @@
 import type { MemberMeResponseRole } from './memberMeResponseRole';
 import type { MemberMeResponseStatus } from './memberMeResponseStatus';
 import type { ProfileInfo } from './profileInfo';
+import type { MemberMeResponsePermissionsItem } from './memberMeResponsePermissionsItem';
 
 export interface MemberMeResponse {
   memberId?: number;
@@ -17,4 +18,6 @@ export interface MemberMeResponse {
   lastLoginAt?: string;
   profileCompleted?: boolean;
   profile?: ProfileInfo;
+  roles?: string[];
+  permissions?: MemberMeResponsePermissionsItem[];
 }

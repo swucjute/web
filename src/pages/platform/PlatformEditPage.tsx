@@ -33,7 +33,7 @@ function Field({ label, required, icon, children }: FieldProps) {
 export function PlatformEditPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { currentUser, isAdmin } = useAuth();
+  const { currentUser, can } = useAuth();
   const { updatePlatform } = usePlatform();
   const { data: platform, isLoading } = usePlatformDetail(id);
 
@@ -97,7 +97,7 @@ export function PlatformEditPage() {
   }
 
   const isOwner = String(platform.ownerMemberId) === currentUser?.id;
-  if (!isOwner && !isAdmin()) {
+  if (!isOwner && !can('PLATFORM_MANAGE_ANY')) {
     navigate(-1);
     return null;
   }

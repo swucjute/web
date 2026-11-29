@@ -17,7 +17,10 @@ function memberToUser(member: MemberMeResponse): User {
     id: String(member.memberId ?? ''),
     name: member.profile?.name ?? '',
     email: member.email ?? '',
-    role: member.role ? MEMBER_ROLE_MAP[member.role] : 'member',
+    // 표시용 등급. 권한 판단은 아래 permissions로 한다(서버 역할표 기준).
+    role: member.roles?.includes('SUPER_ADMIN')
+      ? 'admin'
+      : member.role ? MEMBER_ROLE_MAP[member.role] : 'member',
     phone: member.profile?.phoneNumber ?? '',
     birthDate: member.profile?.birthDate ?? '',
     joinDate: '',
@@ -28,6 +31,8 @@ function memberToUser(member: MemberMeResponse): User {
     isActive: member.status === 'ACTIVE',
     isPending: member.status !== 'ACTIVE',
     authSource: 'kakao',
+    roles: member.roles ?? [],
+    permissions: member.permissions ?? [],
   };
 }
 
@@ -39,6 +44,8 @@ interface AuthContextType {
   loginWithMember: (member: MemberMeResponse) => void;
   logout: () => void;
   isAdmin: () => boolean;
+  /** 서버 권한 코드 보유 여부 (예: can('PLATFORM_REVIEW')). 목업 로그인은 관리자 등급이면 모두 허용 */
+  can: (permission: string) => boolean;
   isLeader: () => boolean;
   addUser: (user: Omit<User, 'id'>) => Promise<void>;
   updateUser: (id: string, user: Partial<User>) => Promise<void>;
@@ -186,7 +193,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const isAdmin = () => currentUser?.role === 'admin';
+  const isKakao = currentUser?.authSource === 'kakao';
+  const isAdmin = () =>
+    isKakao ? (currentUser?.roles ?? []).includes('SUPER_ADMIN') : currentUser?.role === 'admin';
+  const can = (permission: string) =>
+    isKakao ? (currentUser?.permissions ?? []).includes(permission) : currentUser?.role === 'admin';
   const isLeader = () => currentUser?.role === 'admin' || currentUser?.role === 'leader';
 
   const addUser = async (userData: Omit<User, 'id'>) => {
@@ -226,6 +237,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginWithMember,
         logout,
         isAdmin,
+        can,
         isLeader,
         addUser,
         updateUser,
