@@ -7,6 +7,10 @@
  */
 
 export interface WorshipBulletinRequest {
+  /**
+   * @minimum 1
+   * @maximum 32767
+   */
   sortOrder?: number;
   /**
    * @minLength 0

@@ -9,4 +9,7 @@
 export interface WorshipSummaryTriggerRequest {
   source?: string;
   model?: string;
+  startMs?: number;
+  endMs?: number;
+  refreshTranscript?: boolean;
 }

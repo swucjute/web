@@ -7,6 +7,10 @@
  */
 
 export interface WorshipPraiseRequest {
+  /**
+   * @minimum 1
+   * @maximum 32767
+   */
   sortOrder?: number;
   /**
    * @minLength 0
@@ -18,9 +22,6 @@ export interface WorshipPraiseRequest {
    * @maxLength 200
    */
   artist?: string;
-  /**
-   * @minLength 0
-   * @maxLength 50
-   */
+  /** @pattern [A-Za-z0-9_-]{11} */
   youtubeVideoId?: string;
 }
